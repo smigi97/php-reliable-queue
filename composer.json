@@ -1,0 +1,27 @@
+{
+    "name": "smigi97/php-reliable-queue",
+    "description": "Small Redis-backed job queue for PHP with leases, retries with backoff, a dead-letter queue and deduplication (portfolio project).",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3",
+        "ext-json": "*",
+        "ext-redis": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11"
+    },
+    "suggest": {
+        "ext-pcntl": "Graceful shutdown of the worker on SIGTERM/SIGINT"
+    },
+    "autoload": {
+        "psr-4": { "ReliableQueue\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "ReliableQueue\\Tests\\": "tests/" }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": { "sort-packages": true }
+}
