@@ -37,11 +37,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and run the demo end to end
         run: |
-          docker compose build
+          # Build the tools profile too, so `run` doesn't build (and print progress) mid-step.
+          docker compose --profile tools build
           docker compose up -d
-          docker compose run --rm dispatch 40
+          docker compose run --rm -T dispatch 40
           sleep 20
-          docker compose run --rm inspect | tee stats.json
+          # Quiet progress + no TTY: stats.json must contain only the inspect script's JSON.
+          docker compose --progress quiet run --rm -T inspect > stats.json
+          cat stats.json
           docker compose logs worker | tail -20
           docker compose down
           python3 -c "import json; s=json.load(open('stats.json'))['stats']; assert s['ready']==0 and s['leased']==0, s"
