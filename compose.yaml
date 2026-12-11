@@ -1,0 +1,31 @@
+# Demo: Redis plus two competing workers.
+#   docker compose up --build -d
+#   docker compose run --rm dispatch 50
+#   docker compose logs -f worker
+#   docker compose run --rm inspect
+services:
+  redis:
+    image: redis:7-alpine
+
+  worker:
+    build: .
+    environment:
+      REDIS_HOST: redis
+    depends_on: [redis]
+    deploy:
+      replicas: 2
+    stop_grace_period: 35s   # longer than the lease, so SIGTERM lets the current job finish
+
+  dispatch:
+    build: .
+    environment:
+      REDIS_HOST: redis
+    entrypoint: ["php", "examples/dispatch.php"]
+    profiles: [tools]
+
+  inspect:
+    build: .
+    environment:
+      REDIS_HOST: redis
+    entrypoint: ["php", "examples/inspect.php"]
+    profiles: [tools]
