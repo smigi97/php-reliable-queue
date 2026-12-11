@@ -20,10 +20,10 @@ final class BackoffTest extends TestCase
     {
         $backoff = new Backoff(2.0, 60.0);
 
-        for ($i = 0; $i < 500; $i++) {
-            $delay = $backoff->delayFor(4);
-            self::assertGreaterThanOrEqual(0.0, $delay);
-            self::assertLessThanOrEqual(16.0, $delay);
-        }
+        $delays = array_map(static fn () => $backoff->delayFor(4), range(1, 500));
+
+        self::assertGreaterThanOrEqual(0.0, min($delays));
+        self::assertLessThanOrEqual(16.0, max($delays));
+        self::assertGreaterThan(1, count(array_unique($delays)), 'delays should be spread, not constant');
     }
 }
